@@ -1,141 +1,232 @@
 
-      <script>
-  const chat = document.getElementById('chat');
-  const entrada = document.getElementById('entrada');
-  const status = document.getElementById('status');
-
-  const STORAGE_KEY_API = 'gemini_api_key';
-  const STORAGE_KEY_HIST = 'sexta_feira_historico';
-  const LIMITE_HISTORICO = 20;
-
-  let historico = [];
-
-  function carregarHistorico() {
-    try {
-      const salvo = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
-      historico = Array.isArray(salvo) ? salvo : [];
-    } catch {
-      historico = [];
+      <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>SEXTA-FEIRA</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #07111f; color: #eaf7ff;
+      font-family: Arial, sans-serif; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      padding: 12px;
     }
-    chat.innerHTML = '';
-    if (historico.length === 0) {
-      adicionarMsg('Olá! Sou a SEXTA-FEIRA. Toque em "🔑 IA" no canto superior para colar sua chave do Gemini.', 'bot', false);
-      return;
+    .app {
+      width: 100%; max-width: 500px; height: 92vh;
+      background: #0b1b2c; border: 1px solid #147eb5;
+      border-radius: 22px; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 0 30px #087db455;
     }
-    historico.forEach((item) => {
-      adicionarMsg(item.texto, item.role === 'user' ? 'user' : 'bot', false);
-    });
-  }
-
-  function salvarHistorico() {
-    if (historico.length > LIMITE_HISTORICO) {
-      historico = historico.slice(-LIMITE_HISTORICO);
+    header {
+      text-align: center; padding: 14px 16px;
+      border-bottom: 1px solid #147eb555; position: relative;
     }
-    localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(historico));
-  }
-
-  function limparMemoria() {
-    historico = [];
-    localStorage.removeItem(STORAGE_KEY_HIST);
-    carregarHistorico();
-  }
-
-  function adicionarMsg(texto, tipo, salvar = true) {
-    const div = document.createElement('div');
-    div.className = 'msg ' + tipo;
-    div.textContent = texto;
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
-
-    if (salvar) {
-      historico.push({
-        role: tipo === 'user' ? 'user' : 'model',
-        texto
-      });
-      salvarHistorico();
+    header h1 { letter-spacing: 5px; color: #54d7ff; margin: 0; font-size: 22px; }
+    header p { color: #8daec2; font-size: 11px; margin: 4px 0 0; }
+    .btn-top {
+      position: absolute; top: 14px;
+      background: #12334b; color: #54d7ff; border: 1px solid #1a6388;
+      border-radius: 8px; padding: 6px 8px; font-size: 12px; cursor: pointer;
     }
-  }
-
-  function configurarChave() {
-    const atual = localStorage.getItem(STORAGE_KEY_API) || '';
-    const nova = prompt('Cole sua chave da API do Gemini (fica salva só neste aparelho):', atual);
-    if (nova !== null) {
-      localStorage.setItem(STORAGE_KEY_API, nova.trim());
-      adicionarMsg(nova.trim() ? 'Chave salva! Agora estou conectada à IA.' : 'Chave removida.', 'bot', false);
+    .btn-key { right: 12px; }
+    .btn-clear { right: 74px; }
+    #chat {
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-  }
-
-  function falar(texto) {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const fala = new SpeechSynthesisUtterance(texto);
-      fala.lang = 'pt-BR';
-      window.speechSynthesis.speak(fala);
+    .msg {
+      padding: 10px 14px; border-radius: 16px; line-height: 1.45;
+      max-width: 88%; font-size: 14px; word-wrap: break-word; white-space: pre-wrap;
     }
-  }
-
-  async function enviar() {
-    const texto = entrada.value.trim();
-    if (!texto) return;
-    entrada.value = '';
-    adicionarMsg(texto, 'user', true);
-
-    const apiKey = localStorage.getItem(STORAGE_KEY_API);
-    if (!apiKey) {
-      const aviso = 'Ainda não tenho uma chave de IA. Toque em "🔑 IA" lá em cima e cole sua chave do Google AI Studio.';
-      adicionarMsg(aviso, 'bot', false);
-      falar(aviso);
-      return;
+    .bot { background: #12334b; border: 1px solid #1a6388; align-self: flex-start; }
+    .user { background: #0f5c87; align-self: flex-end; }
+    #status {
+      text-align: center; font-size: 12px; color: #8daec2;
+      min-height: 18px; padding: 2px 10px;
     }
+    .controls {
+      display: flex; gap: 8px; padding: 10px 12px;
+      border-top: 1px solid #147eb555; background: #091726;
+    }
+    input {
+      flex: 1; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid #1a6388; background: #0b1b2c; color: #eaf7ff;
+      font-size: 14px; outline: none;
+    }
+    button.action {
+      background: #147eb5; color: #fff; border: none;
+      border-radius: 12px; padding: 0 14px; font-size: 16px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>SEXTA-FEIRA</h1>
+      <p>SUA ASSISTENTE PESSOAL</p>
+      <button class="btn-top btn-clear" onclick="limparMemoria()" title="Limpar memória">🗑️</button>
+      <button class="btn-top btn-key" onclick="configurarChave()" title="Configurar chave">🔑 IA</button>
+    </header>
 
-    const contents = historico.slice(-LIMITE_HISTORICO).map((item) => ({
-      role: item.role,
-      parts: [{ text: item.texto }]
-    }));
+    <div id="chat"></div>
+    <div id="status"></div>
 
-    status.textContent = 'Pensando...';
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: 'Você é a SEXTA-FEIRA, uma assistente pessoal inteligente, direta e amigável em português do Brasil. Lembre-se do que o usuário já disse na conversa.' }]
-          },
-          contents
-        })
-      });
-      const data = await res.json();
-      const resposta = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (resposta) {
-        adicionarMsg(resposta, 'bot', true);
-        falar(resposta);
-      } else {
-        adicionarMsg('Erro da API: ' + (data?.error?.message || 'verifique sua chave.'), 'bot', false);
+    <div class="controls">
+      <input type="text" id="entrada" placeholder="Digite sua pergunta..." onkeydown="if(event.key==='Enter') enviar()">
+      <button class="action" onclick="enviar()">➤</button>
+      <button class="action" onclick="ouvir()">🎤</button>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const entrada = document.getElementById('entrada');
+    const statusEl = document.getElementById('status');
+
+    const STORAGE_KEY_API = 'gemini_api_key';
+    const STORAGE_KEY_HIST = 'sexta_feira_historico';
+    const LIMITE_HISTORICO = 20;
+
+    let historico = [];
+
+    function carregarHistorico() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+        historico = Array.isArray(salvo) ? salvo : [];
+      } catch {
+        historico = [];
       }
-    } catch (e) {
-      adicionarMsg('Sem conexão com a internet ou erro ao chamar a IA.', 'bot', false);
+      chat.innerHTML = '';
+      if (historico.length === 0) {
+        adicionarMsg('Olá! Sou a SEXTA-FEIRA. Toque em "🔑 IA" no canto superior para colar sua chave do Gemini.', 'bot', false);
+        return;
+      }
+      historico.forEach((item) => {
+        adicionarMsg(item.texto, item.role === 'user' ? 'user' : 'bot', false);
+      });
     }
-    status.textContent = '';
-  }
 
-  function ouvir() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      status.textContent = 'Navegador sem suporte a reconhecimento de voz.';
-      return;
+    function salvarHistorico() {
+      if (historico.length > LIMITE_HISTORICO) {
+        historico = historico.slice(-LIMITE_HISTORICO);
+      }
+      localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(historico));
     }
-    const rec = new SpeechRecognition();
-    rec.lang = 'pt-BR';
-    status.textContent = 'Ouvindo...';
-    rec.onresult = (e) => {
-      entrada.value = e.results[0][0].transcript;
-      status.textContent = '';
-      enviar();
-    };
-    rec.onerror = () => { status.textContent = 'Não consegui ouvir. Tente novamente.'; };
-    rec.start();
-  }
 
-  carregarHistorico();
-</script>
+    function limparMemoria() {
+      historico = [];
+      localStorage.removeItem(STORAGE_KEY_HIST);
+      carregarHistorico();
+      statusEl.textContent = 'Memória limpa.';
+      setTimeout(() => { statusEl.textContent = ''; }, 2000);
+    }
+
+    function adicionarMsg(texto, tipo, salvar = true) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + tipo;
+      div.textContent = texto;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+
+      if (salvar) {
+        historico.push({
+          role: tipo === 'user' ? 'user' : 'model',
+          texto
+        });
+        salvarHistorico();
+      }
+    }
+
+    function configurarChave() {
+      const atual = localStorage.getItem(STORAGE_KEY_API) || '';
+      const nova = prompt('Cole sua chave da API do Gemini (fica salva só neste aparelho):', atual);
+      if (nova !== null) {
+        localStorage.setItem(STORAGE_KEY_API, nova.trim());
+        adicionarMsg(nova.trim() ? 'Chave salva! Agora estou conectada à IA.' : 'Chave removida.', 'bot', false);
+      }
+    }
+
+    function falar(texto) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const fala = new SpeechSynthesisUtterance(texto);
+        fala.lang = 'pt-BR';
+        window.speechSynthesis.speak(fala);
+      }
+    }
+
+    async function enviar() {
+      const texto = entrada.value.trim();
+      if (!texto) return;
+      entrada.value = '';
+      adicionarMsg(texto, 'user', true);
+
+      const apiKey = localStorage.getItem(STORAGE_KEY_API);
+      if (!apiKey) {
+        const aviso = 'Ainda não tenho uma chave de IA. Toque em "🔑 IA" lá em cima e cole sua chave do Google AI Studio.';
+        adicionarMsg(aviso, 'bot', false);
+        falar(aviso);
+        return;
+      }
+
+      const contents = historico.slice(-LIMITE_HISTORICO).map((item) => ({
+        role: item.role,
+        parts: [{ text: item.texto }]
+      }));
+
+      statusEl.textContent = 'Pensando...';
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{
+                  text: 'Você é a SEXTA-FEIRA, uma assistente pessoal inteligente, direta e amigável em português do Brasil. Lembre-se do que o usuário já disse na conversa.'
+                }]
+              },
+              contents
+            })
+          }
+        );
+        const data = await res.json();
+        const resposta = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (resposta) {
+          adicionarMsg(resposta, 'bot', true);
+          falar(resposta);
+        } else {
+          adicionarMsg('Erro da API: ' + (data?.error?.message || 'verifique sua chave.'), 'bot', false);
+        }
+      } catch (e) {
+        adicionarMsg('Sem conexão com a internet ou erro ao chamar a IA.', 'bot', false);
+      }
+      statusEl.textContent = '';
+    }
+
+    function ouvir() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        statusEl.textContent = 'Navegador sem suporte a reconhecimento de voz.';
+        return;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = 'pt-BR';
+      statusEl.textContent = 'Ouvindo...';
+      rec.onresult = (e) => {
+        entrada.value = e.results[0][0].transcript;
+        statusEl.textContent = '';
+        enviar();
+      };
+      rec.onerror = () => { statusEl.textContent = 'Não consegui ouvir. Tente novamente.'; };
+      rec.start();
+    }
+
+    carregarHistorico();
+  </script>
+</body>
+</html>
