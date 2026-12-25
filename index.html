@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -57,18 +57,18 @@
   <div class="app">
     <header>
       <h1>SEXTA-FEIRA</h1>
-      <p>A TUA ASSISTENTE PESSOAL</p>
+      <p>SUA ASSISTENTE PESSOAL</p>
       <button class="btn-key" onclick="configurarChave()">🔑 IA</button>
     </header>
 
     <div id="chat">
-      <div class="msg bot">Olá! Sou a SEXTA-FEIRA. Toca em "🔑 IA" no canto superior para colares a tua chave do Gemini.</div>
+      <div class="msg bot">Olá! Sou a SEXTA-FEIRA. Toque em "🔑 IA" no canto superior para colar sua chave do Gemini.</div>
     </div>
 
     <div id="status"></div>
 
     <div class="controls">
-      <input type="text" id="entrada" placeholder="Escreve a tua pergunta..." onkeydown="if(event.key==='Enter') enviar()">
+      <input type="text" id="entrada" placeholder="Digite sua pergunta..." onkeydown="if(event.key==='Enter') enviar()">
       <button class="action" onclick="enviar()">➤</button>
       <button class="action" onclick="ouvir()">🎤</button>
     </div>
@@ -89,10 +89,10 @@
 
     function configurarChave() {
       const atual = localStorage.getItem('gemini_api_key') || '';
-      const nova = prompt('Cola a tua chave da API do Gemini (fica guardada só neste telemóvel):', atual);
+      const nova = prompt('Cole sua chave da API do Gemini (fica salva só neste aparelho):', atual);
       if (nova !== null) {
         localStorage.setItem('gemini_api_key', nova.trim());
-        adicionarMsg(nova.trim() ? 'Chave guardada! Já estou ligada à IA.' : 'Chave removida.', 'bot');
+        adicionarMsg(nova.trim() ? 'Chave salva! Agora estou conectada à IA.' : 'Chave removida.', 'bot');
       }
     }
 
@@ -100,7 +100,7 @@
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const fala = new SpeechSynthesisUtterance(texto);
-        fala.lang = 'pt-PT';
+        fala.lang = 'pt-BR';
         window.speechSynthesis.speak(fala);
       }
     }
@@ -113,19 +113,19 @@
 
       const apiKey = localStorage.getItem('gemini_api_key');
       if (!apiKey) {
-        const aviso = 'Ainda não tenho chave de IA. Toca em "🔑 IA" lá em cima e cola a chave do Google AI Studio.';
+        const aviso = 'Ainda não tenho uma chave de IA. Toque em "🔑 IA" lá em cima e cole sua chave do Google AI Studio.';
         adicionarMsg(aviso, 'bot');
         falar(aviso);
         return;
       }
 
-      status.textContent = 'A pensar...';
+      status.textContent = 'Pensando...';
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            system_instruction: { parts: [{ text: 'És a SEXTA-FEIRA, uma assistente pessoal inteligente, direta e simpática em português europeu.' }] },
+            system_instruction: { parts: [{ text: 'Você é a SEXTA-FEIRA, uma assistente pessoal inteligente, direta e amigável em português do Brasil.' }] },
             contents: [{ parts: [{ text: texto }] }]
           })
         });
@@ -135,10 +135,10 @@
           adicionarMsg(resposta, 'bot');
           falar(resposta);
         } else {
-          adicionarMsg('Erro da API: ' + (data?.error?.message || 'verifica a chave.'), 'bot');
+          adicionarMsg('Erro da API: ' + (data?.error?.message || 'verifique sua chave.'), 'bot');
         }
       } catch (e) {
-        adicionarMsg('Sem ligação à internet ou erro ao chamar a IA.', 'bot');
+        adicionarMsg('Sem conexão com a internet ou erro ao chamar a IA.', 'bot');
       }
       status.textContent = '';
     }
@@ -150,14 +150,14 @@
         return;
       }
       const rec = new SpeechRecognition();
-      rec.lang = 'pt-PT';
-      status.textContent = 'A ouvir...';
+      rec.lang = 'pt-BR';
+      status.textContent = 'Ouvindo...';
       rec.onresult = (e) => {
         entrada.value = e.results[0][0].transcript;
         status.textContent = '';
         enviar();
       };
-      rec.onerror = () => { status.textContent = 'Não consegui ouvir. Tenta novamente.'; };
+      rec.onerror = () => { status.textContent = 'Não consegui ouvir. Tente novamente.'; };
       rec.start();
     }
   </script>
