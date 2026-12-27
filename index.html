@@ -149,8 +149,9 @@
       }
     }
 
-        {
-              function falar(texto) 
+        
+              function falar(texto) {
+      
   if (!('speechSynthesis' in window) || !texto) return;
   const limpo = String(texto).replace(/[*#_`~]/g, '').trim();
   if (!limpo) return;
