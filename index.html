@@ -150,11 +150,17 @@
     }
 
     function falar(texto) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const fala = new SpeechSynthesisUtterance(texto);
-        fala.lang = 'pt-BR';
-        window.speechSynthesis.speak(fala);
+  if (!('speechSynthesis' in window)) return;
+  const limpo = texto.replace(/[\u{1F300}-\u{1FAFF}*#_`~]/gu, '').trim();
+  if (!limpo) return;
+  const vozes = speechSynthesis.getVoices();
+  const voz = vozes.find(v => /pt[-_]BR/i.test(v.lang) && /google|natural|neural/i.test(v.name)) || vozes.find(v => /pt[-_]BR/i.test(v.lang));
+  speechSynthesis.cancel();
+  const u = Object.assign(new SpeechSynthesisUtterance(limpo), { lang: 'pt-BR', voz, rate: 1.04, pitch: 1.02 });
+  if (voz) u.voice = voz;
+  speechSynthesis.speak(u);
+}
+
       }
     }
 
