@@ -152,12 +152,22 @@
         
               
     function falar(texto) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const fala = new SpeechSynthesisUtterance(texto);
-        fala.lang = 'pt-BR';
-        window.speechSynthesis.speak(fala);
-      }
+  if (!('speechSynthesis' in window) || !texto) return;
+  const limpo = String(texto).replace(/[*#_`~]/g, '').trim();
+  if (!limpo) return;
+  const vozes = speechSynthesis.getVoices();
+  const voz =
+    vozes.find(v => /pt[-_]BR/i.test(v.lang) && /google|natural|neural/i.test(v.name)) ||
+    vozes.find(v => /pt[-_]BR/i.test(v.lang));
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(limpo);
+  u.lang = 'pt-BR';
+  if (voz) u.voice = voz;
+  u.rate = 1.04;
+  u.pitch = 1.02;
+  speechSynthesis.speak(u);
+}
+
     }
 
 }
