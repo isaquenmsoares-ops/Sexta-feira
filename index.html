@@ -156,7 +156,7 @@
   const vozes = speechSynthesis.getVoices();
   const voz = vozes.find(v => /pt[-_]BR/i.test(v.lang) && /google|natural|neural/i.test(v.name)) || vozes.find(v => /pt[-_]BR/i.test(v.lang));
   speechSynthesis.cancel();
-  const u = Object.assign(new SpeechSynthesisUtterance(limpo), { lang: 'pt-BR', voz, rate: 1.04, pitch: 1.02 });
+  const u = Object.assign(new SpeechSynthesisUtterance(limpo), { lang: 'pt-BR', rate: 1.04, pitch: 1.02 });
   if (voz) u.voice = voz;
   speechSynthesis.speak(u);
 }
