@@ -150,9 +150,69 @@
     }
 
         
+     function speak(text){
+ if(!("speechSynthesis" in window)) return;
+
+ speechSynthesis.cancel();
+
+ const utterance = new SpeechSynthesisUtterance(text);
+ utterance.lang = "pt-BR";
+ utterance.rate = 0.95;
+ utterance.pitch = 1.05;
+ utterance.volume = 1;
+
+ function chooseVoice(){
+   const voices = speechSynthesis.getVoices();
+   const brazilianVoices = voices.filter(v => v.lang === "pt-BR");
+
+   const preferred = brazilianVoices.find(v =>
+     /female|feminina|maria|francisca/i.test(v.name)
+   );
+
+   if(preferred) utterance.voice = preferred;
+   speechSynthesis.speak(utterance);
+ }
+
+ const voices = speechSynthesis.getVoices();
+
+ if(voices.length){
+   chooseVoice();
+ } else {
+   speechSynthesis.onvoiceschanged = chooseVoice;
+ }
               
         
+function speak(text){
+ if(!("speechSynthesis" in window)) return;
 
+ speechSynthesis.cancel();
+
+ const utterance = new SpeechSynthesisUtterance(text);
+ utterance.lang = "pt-BR";
+ utterance.rate = 0.95;
+ utterance.pitch = 1.05;
+ utterance.volume = 1;
+
+ function chooseVoice(){
+   const voices = speechSynthesis.getVoices();
+   const brazilianVoices = voices.filter(v => v.lang === "pt-BR");
+
+   const preferred = brazilianVoices.find(v =>
+     /female|feminina|maria|francisca/i.test(v.name)
+   );
+
+   if(preferred) utterance.voice = preferred;
+   speechSynthesis.speak(utterance);
+ }
+
+ const voices = speechSynthesis.getVoices();
+
+ if(voices.length){
+   chooseVoice();
+ } else {
+   speechSynthesis.onvoiceschanged = chooseVoice;
+ }
+}
     
 
 }
